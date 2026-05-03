@@ -1,7 +1,9 @@
 package api
 
 import (
+	"errors"
 	"net/http"
+	"time"
 
 	"github.com/es-x/final/pkg/db"
 )
@@ -11,17 +13,50 @@ type TasksResp struct {
 }
 
 func tasksHandler(w http.ResponseWriter, r *http.Request) {
-	tasks, err := db.Tasks(50) // в параметре максимальное количество записей
+	q := r.URL.Query()
 
-	if tasks == nil {
-		tasks = []*db.Task{}
-	}
+	searchVals, okSearch := q["search"]
 
-	if err != nil {
-		writeJson(w, nil, err)
+	if !okSearch || len(searchVals) == 0 || searchVals[0] == "" {
+		tasks, err := db.Tasks(50) // в параметре максимальное количество записей
+
+		if tasks == nil {
+			tasks = []*db.Task{}
+		}
+
+		if err != nil {
+			writeJson(w, nil, err)
+			return
+		}
+		writeJson(w, TasksResp{
+			Tasks: tasks,
+		}, nil)
 		return
 	}
+
+	_, err := time.Parse("02.01.2006", searchVals[0])
+	if err != nil {
+		g, err := db.SearchTask(searchVals[0], 50)
+		if err != nil {
+			writeJson(w, nil, errors.New("задача не найдена"))
+			return
+		}
+
+		writeJson(w, TasksResp{
+			Tasks: g,
+		}, nil)
+		return
+	}
+	t, err := time.Parse("02.01.2006", searchVals[0])
+
+	gg, err := db.SearchDateTask(t.Format("20060102"), 50)
+	if err != nil {
+		//fmt.Println("я тут")
+		writeJson(w, nil, errors.New("искомая дата не найдена"))
+		return
+	}
+
 	writeJson(w, TasksResp{
-		Tasks: tasks,
+		Tasks: gg,
 	}, nil)
 }
