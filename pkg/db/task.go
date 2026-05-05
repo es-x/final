@@ -187,7 +187,7 @@ func SearchTask(search string, limit int) ([]*Task, error) {
 	defer db.Close()
 
 	//query := `SELECT * FROM scheduler WHERE lower(title) LIKE ':search' OR lower(comment) LIKE ':search' ORDER BY date LIMIT :limit`
-	query := `SELECT * FROM scheduler WHERE lower(title) LIKE :search OR lower(comment) LIKE ':search' ORDER BY date LIMIT :limit`
+	query := `SELECT * FROM scheduler WHERE lower(title) LIKE lower(:search) OR lower(comment) LIKE lower(:search) ORDER BY date LIMIT :limit`
 	//fmt.Printf("%+v", query)
 	rows, err := db.Query(query,
 		sql.Named("limit", limit),
