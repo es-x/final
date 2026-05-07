@@ -16,6 +16,8 @@ type Task struct {
 	Repeat  string `json:"repeat"`
 }
 
+var DB *sql.DB
+
 func BaseFile() string {
 	v := os.Getenv("TODO_DBFILE")
 	if v == "" {
@@ -24,17 +26,38 @@ func BaseFile() string {
 	return v
 }
 
+func Open() error {
+	var err error
+	DB, err = sql.Open("sqlite", BaseFile())
+	if err != nil {
+		return err
+	}
+
+	if err = DB.Ping(); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func Close() error {
+	if DB != nil {
+		return DB.Close()
+	}
+	return nil
+}
+
 func AddTask(task *Task) (int64, error) {
 	var id int64
-	db, err := sql.Open("sqlite", BaseFile())
-	if err != nil {
-		fmt.Println(err)
-		return 0, err
-	}
-	defer db.Close()
+	//db, err := sql.Open("sqlite", BaseFile())
+	//if err != nil {
+	//	fmt.Println(err)
+	//	return 0, err
+	//}
+	//defer db.Close()
 	// определите запрос
 	query := `INSERT INTO scheduler (date, title, comment, repeat) VALUES (:date, :title, :comment, :repeat)`
-	res, err := db.Exec(query,
+	res, err := DB.Exec(query,
 		sql.Named("date", task.Date),
 		sql.Named("title", task.Title),
 		sql.Named("comment", task.Comment),
@@ -46,19 +69,18 @@ func AddTask(task *Task) (int64, error) {
 }
 
 func Tasks(limit int) ([]*Task, error) {
-	db, err := sql.Open("sqlite", BaseFile())
-	if err != nil {
-		fmt.Println(err)
-		return nil, err
-	}
-	defer db.Close()
+	//db, err := sql.Open("sqlite", BaseFile())
+	//if err != nil {
+	//	fmt.Println(err)
+	//	return nil, err
+	//}
+	//defer db.Close()
 
 	query := `SELECT * FROM scheduler ORDER BY date LIMIT :limit`
-	rows, err := db.Query(query, sql.Named("limit", limit))
+	rows, err := DB.Query(query, sql.Named("limit", limit))
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
 
 	var res []*Task
 
@@ -81,32 +103,20 @@ func Tasks(limit int) ([]*Task, error) {
 
 func GetTask(id string) (*Task, error) {
 	var task Task
-	db, err := sql.Open("sqlite", BaseFile())
-	if err != nil {
-		fmt.Println(err)
-		return nil, err
-	}
-	defer db.Close()
 
 	query := `SELECT * FROM scheduler WHERE ID = :id`
-	row := db.QueryRow(query, sql.Named("id", id))
+	row := DB.QueryRow(query, sql.Named("id", id))
 
-	if err = row.Scan(&task.ID, &task.Date, &task.Title, &task.Comment, &task.Repeat); err != nil {
+	if err := row.Scan(&task.ID, &task.Date, &task.Title, &task.Comment, &task.Repeat); err != nil {
 		return nil, err
 	}
 	return &task, nil
 }
 
 func UpdateTask(task *Task) error {
-	db, err := sql.Open("sqlite", BaseFile())
-	if err != nil {
-		fmt.Println(err)
-		return err
-	}
-	defer db.Close()
 
 	query := `UPDATE scheduler SET date = :date, title = :title, comment = :comment, repeat = :repeat WHERE ID = :id`
-	res, err := db.Exec(query,
+	res, err := DB.Exec(query,
 		sql.Named("id", task.ID),
 		sql.Named("date", task.Date),
 		sql.Named("title", task.Title),
@@ -127,15 +137,9 @@ func UpdateTask(task *Task) error {
 }
 
 func DeleteTask(id string) error {
-	db, err := sql.Open("sqlite", BaseFile())
-	if err != nil {
-		fmt.Println(err)
-		return err
-	}
-	defer db.Close()
 
 	query := `DELETE FROM scheduler WHERE ID = :id`
-	res, err := db.Exec(query, sql.Named("id", id))
+	res, err := DB.Exec(query, sql.Named("id", id))
 	if err != nil {
 		return err
 	}
@@ -150,15 +154,9 @@ func DeleteTask(id string) error {
 }
 
 func UpdateDate(next string, id string) error {
-	db, err := sql.Open("sqlite", BaseFile())
-	if err != nil {
-		fmt.Println(err)
-		return err
-	}
-	defer db.Close()
 
 	query := `UPDATE scheduler SET date = :date WHERE ID = :id`
-	res, err := db.Exec(query,
+	res, err := DB.Exec(query,
 		sql.Named("id", id),
 		sql.Named("date", next),
 	)
@@ -176,16 +174,9 @@ func UpdateDate(next string, id string) error {
 }
 
 func SearchTask(search string, limit int) ([]*Task, error) {
-	db, err := sql.Open("sqlite", BaseFile())
-	if err != nil {
-		fmt.Println(err)
-		return nil, err
-	}
-	defer db.Close()
-
 	query := `SELECT * FROM scheduler WHERE lower(title) LIKE lower(:search) OR lower(comment) LIKE lower(:search) ORDER BY date LIMIT :limit`
 
-	rows, err := db.Query(query,
+	rows, err := DB.Query(query,
 		sql.Named("limit", limit),
 		sql.Named("search", "%"+search+"%"))
 
@@ -215,15 +206,9 @@ func SearchTask(search string, limit int) ([]*Task, error) {
 }
 
 func SearchDateTask(search string, limit int) ([]*Task, error) {
-	db, err := sql.Open("sqlite", BaseFile())
-	if err != nil {
-		fmt.Println(err)
-		return nil, err
-	}
-	defer db.Close()
 
 	query := `SELECT * FROM scheduler WHERE date = :date LIMIT :limit `
-	rows, err := db.Query(query,
+	rows, err := DB.Query(query,
 		sql.Named("limit", limit),
 		sql.Named("date", search))
 

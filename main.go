@@ -18,6 +18,12 @@ func main() {
 	}
 	defer dbConn.Close()
 
+	err = db.Open()
+	if err != nil {
+		log.Println(err)
+	}
+	defer db.Close()
+
 	logger := log.New(os.Stdout, `serv`, log.LstdFlags|log.Lshortfile)
 
 	mux := http.NewServeMux()
