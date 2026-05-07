@@ -92,7 +92,8 @@ func TestAddTask(t *testing.T) {
 		{"20240112", "Заголовок", "", "w"},
 		{"20240212", "Заголовок", "", "ooops"},
 	}
-	for _, v := range tbl {
+	for i, v := range tbl {
+		t.Logf("Кейс #%d: %+v", i, v)
 		m, err := postJSON("api/task", map[string]any{
 			"date":    v.date,
 			"title":   v.title,
@@ -130,6 +131,7 @@ func TestAddTask(t *testing.T) {
 			var task Task
 			var mid any
 			mid, ok = m["id"]
+			t.Logf("RAW id type=%T value=%v", mid, mid)
 			if !ok {
 				t.Errorf("Не возвращён id для задачи %v", v)
 				continue
