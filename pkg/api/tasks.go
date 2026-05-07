@@ -25,10 +25,10 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 		}
 
 		if err != nil {
-			writeJson(w, nil, err)
+			writeJson(w, http.StatusInternalServerError, nil, err)
 			return
 		}
-		writeJson(w, TasksResp{
+		writeJson(w, http.StatusOK, TasksResp{
 			Tasks: tasks,
 		}, nil)
 		return
@@ -38,11 +38,11 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		g, err := db.SearchTask(searchVals[0], 50)
 		if err != nil {
-			writeJson(w, nil, errors.New("задача не найдена"))
+			writeJson(w, http.StatusNotFound, nil, errors.New("задача не найдена"))
 			return
 		}
 
-		writeJson(w, TasksResp{
+		writeJson(w, http.StatusOK, TasksResp{
 			Tasks: g,
 		}, nil)
 		return
@@ -52,11 +52,11 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	gg, err := db.SearchDateTask(t.Format("20060102"), 50)
 	if err != nil {
 		//fmt.Println("я тут")
-		writeJson(w, nil, errors.New("искомая дата не найдена"))
+		writeJson(w, http.StatusNotFound, nil, errors.New("искомая дата не найдена"))
 		return
 	}
 
-	writeJson(w, TasksResp{
+	writeJson(w, http.StatusOK, TasksResp{
 		Tasks: gg,
 	}, nil)
 }

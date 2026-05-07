@@ -23,5 +23,7 @@ func taskHandler(w http.ResponseWriter, r *http.Request) {
 		putTaskHandler(w, r)
 	case http.MethodDelete:
 		deleteTaskHandler(w, r)
+	default:
+		w.WriteHeader(http.StatusMethodNotAllowed)
 	}
 }

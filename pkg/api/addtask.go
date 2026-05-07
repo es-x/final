@@ -17,14 +17,14 @@ type Id struct {
 	Error string `json:"error,omitempty"`
 }
 
-func writeJson(w http.ResponseWriter, data any, err error) {
+func writeJson(w http.ResponseWriter, status int, data any, err error) {
 	w.Header().Set("Content-Type", "application/json")
 
 	if err != nil {
 		resp := Id{
 			Error: err.Error(),
 		}
-		w.WriteHeader(http.StatusInternalServerError)
+		w.WriteHeader(status)
 		err = json.NewEncoder(w).Encode(resp)
 		if err != nil {
 			return
@@ -84,23 +84,23 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(task.Title) == "" {
-		writeJson(w, nil, errors.New("не указан заголовок задачи"))
+		writeJson(w, http.StatusBadRequest, nil, errors.New("не указан заголовок задачи"))
 		return
 	}
 
 	err = checkDate(&task)
 	if err != nil {
-		writeJson(w, nil, err)
+		writeJson(w, http.StatusBadRequest, nil, err)
 		return
 	}
 
 	data, err := db.AddTask(&task)
 	if err != nil {
-		writeJson(w, nil, err)
+		writeJson(w, http.StatusInternalServerError, nil, err)
 		return
 	}
 
 	d := strconv.FormatInt(data, 10)
 
-	writeJson(w, Id{Id: d}, nil)
+	writeJson(w, http.StatusCreated, Id{Id: d}, nil)
 }

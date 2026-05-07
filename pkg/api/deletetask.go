@@ -13,19 +13,19 @@ func deleteTaskHandler(w http.ResponseWriter, r *http.Request) {
 	idVals, okId := q["id"]
 
 	if !okId || len(idVals) == 0 || idVals[0] == "" {
-		writeJson(w, nil, errors.New("не указан идентификатор"))
+		writeJson(w, http.StatusBadRequest, nil, errors.New("не указан идентификатор"))
 		return
 	}
 
 	g, err := db.GetTask(idVals[0])
 	if err != nil {
-		writeJson(w, nil, errors.New("задача не найдена"))
+		writeJson(w, http.StatusNotFound, nil, errors.New("задача не найдена"))
 		return
 	}
 	err = db.DeleteTask(g.ID)
 	if err != nil {
-		writeJson(w, nil, errors.New("задача не найдена"))
+		writeJson(w, http.StatusNotFound, nil, errors.New("задача не найдена"))
 		return
 	}
-	writeJson(w, Id{}, nil)
+	writeJson(w, http.StatusOK, Id{}, nil)
 }

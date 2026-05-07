@@ -12,10 +12,11 @@ import (
 
 func main() {
 
-	err := db.Init(db.BaseFile())
+	dbConn, err := db.Init(db.BaseFile())
 	if err != nil {
 		fmt.Println(err)
 	}
+	defer dbConn.Close()
 
 	logger := log.New(os.Stdout, `serv`, log.LstdFlags|log.Lshortfile)
 

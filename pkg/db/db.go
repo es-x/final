@@ -18,37 +18,28 @@ const schema string = `CREATE TABLE scheduler (
                        
                        CREATE INDEX date_field ON scheduler (date);`
 
-func Init(dbFile string) error {
+func Init(dbFile string) (*sql.DB, error) {
 
 	_, err := os.Stat(dbFile)
 
-	var install bool
+	install := err != nil
+	db, err := sql.Open("sqlite", dbFile)
 	if err != nil {
-		install = true
-		//	return err
+		log.Println(err)
+		return nil, err
 	}
+	db.SetMaxIdleConns(2)
+	db.SetMaxOpenConns(5)
+	db.SetConnMaxIdleTime(time.Minute * 5)
+	db.SetConnMaxLifetime(time.Hour)
 
-	// если install равен true, после открытия БД требуется выполнить
 	if install {
-		var db *sql.DB
-		db, err = sql.Open("sqlite", dbFile)
-		if err != nil {
-			log.Println(err)
-			return err
-		}
-		defer db.Close()
-
-		db.SetMaxIdleConns(2)
-		db.SetMaxOpenConns(5)
-		db.SetConnMaxIdleTime(time.Minute * 5)
-		db.SetConnMaxLifetime(time.Hour)
-
-		// sql-запрос с CREATE TABLE и CREATE INDEX
 		_, err = db.Exec(schema)
 		if err != nil {
 			log.Println(err)
-			return err
+			db.Close()
+			return nil, err
 		}
 	}
-	return err
+	return db, err
 }

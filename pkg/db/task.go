@@ -104,7 +104,7 @@ func UpdateTask(task *Task) error {
 		return err
 	}
 	defer db.Close()
-	// параметры пропущены, не забудьте указать WHERE
+
 	query := `UPDATE scheduler SET date = :date, title = :title, comment = :comment, repeat = :repeat WHERE ID = :id`
 	res, err := db.Exec(query,
 		sql.Named("id", task.ID),
@@ -115,8 +115,7 @@ func UpdateTask(task *Task) error {
 	if err != nil {
 		return err
 	}
-	// метод RowsAffected() возвращает количество записей к которым
-	// была применена SQL команда
+
 	count, err := res.RowsAffected()
 	if err != nil {
 		return err
@@ -157,7 +156,7 @@ func UpdateDate(next string, id string) error {
 		return err
 	}
 	defer db.Close()
-	// параметры пропущены, не забудьте указать WHERE
+
 	query := `UPDATE scheduler SET date = :date WHERE ID = :id`
 	res, err := db.Exec(query,
 		sql.Named("id", id),
@@ -166,8 +165,6 @@ func UpdateDate(next string, id string) error {
 	if err != nil {
 		return err
 	}
-	// метод RowsAffected() возвращает количество записей к которым
-	// была применена SQL команда
 	count, err := res.RowsAffected()
 	if err != nil {
 		return err
@@ -186,14 +183,11 @@ func SearchTask(search string, limit int) ([]*Task, error) {
 	}
 	defer db.Close()
 
-	//query := `SELECT * FROM scheduler WHERE lower(title) LIKE ':search' OR lower(comment) LIKE ':search' ORDER BY date LIMIT :limit`
 	query := `SELECT * FROM scheduler WHERE lower(title) LIKE lower(:search) OR lower(comment) LIKE lower(:search) ORDER BY date LIMIT :limit`
-	//fmt.Printf("%+v", query)
+
 	rows, err := db.Query(query,
 		sql.Named("limit", limit),
 		sql.Named("search", "%"+search+"%"))
-
-	//fmt.Printf("%+v", sql.Named("search", "%"+search+"%"))
 
 	if err != nil {
 		return nil, err
@@ -212,7 +206,6 @@ func SearchTask(search string, limit int) ([]*Task, error) {
 		res = append(res, &task)
 
 	}
-	//fmt.Printf("%+v", res)
 	if err = rows.Err(); err != nil {
 		return nil, err
 	}
@@ -229,14 +222,10 @@ func SearchDateTask(search string, limit int) ([]*Task, error) {
 	}
 	defer db.Close()
 
-	//query := `SELECT * FROM scheduler WHERE lower(title) LIKE ':search' OR lower(comment) LIKE ':search' ORDER BY date LIMIT :limit`
 	query := `SELECT * FROM scheduler WHERE date = :date LIMIT :limit `
-	//fmt.Printf("%+v", query)
 	rows, err := db.Query(query,
 		sql.Named("limit", limit),
 		sql.Named("date", search))
-
-	//fmt.Printf("%+v", sql.Named("search", "%"+search+"%"))
 
 	if err != nil {
 		return nil, err
@@ -255,7 +244,6 @@ func SearchDateTask(search string, limit int) ([]*Task, error) {
 		res = append(res, &task)
 
 	}
-	//fmt.Printf("%+v", res)
 	if err = rows.Err(); err != nil {
 		return nil, err
 	}

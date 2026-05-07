@@ -25,23 +25,23 @@ func putTaskHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(task.Title) == "" {
-		writeJson(w, nil, errors.New("не указан заголовок задачи"))
+		writeJson(w, http.StatusBadRequest, nil, errors.New("не указан заголовок задачи"))
 		return
 	}
 
 	err = checkDate(&task)
 	if err != nil {
-		writeJson(w, nil, err)
+		writeJson(w, http.StatusBadRequest, nil, err)
 		return
 	}
 
 	err = db.UpdateTask(&task)
 	if err != nil {
-		writeJson(w, nil, err)
+		writeJson(w, http.StatusInternalServerError, nil, err)
 		return
 	}
 
 	//d := strconv.FormatInt(data, 10)
 
-	writeJson(w, Id{}, nil)
+	writeJson(w, http.StatusCreated, Id{}, nil)
 }
